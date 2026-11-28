@@ -1,20 +1,26 @@
 ﻿param(
     [string]$OutName = "VivoPipFix",
     [string]$JbrHome = "C:\Program Files\Android\Android Studio\jbr",
-    [string]$Sdk = ""
+    [string]$Sdk = "",
+    # 默认用 Android 17 / API 37 平台编译
+    [string]$Platform = "android-37.0",
+    [string]$BuildTools = "36.0.0"
 )
 $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $Sdk) { $Sdk = Join-Path $env:LOCALAPPDATA "Android\Sdk" }
 $JbrBin     = Join-Path $JbrHome "bin"
-$Bt         = Join-Path $Sdk "build-tools\36.0.0"
-$AndroidJar = Join-Path $Sdk "platforms\android-34\android.jar"
+$Bt         = Join-Path $Sdk "build-tools\$BuildTools"
+$AndroidJar = Join-Path $Sdk "platforms\$Platform\android.jar"
 $ApiJar     = Join-Path $Root "libs\libxposed-api.jar"
 
 foreach ($p in @($JbrBin, $Bt, $AndroidJar, $ApiJar)) {
-    if (-not (Test-Path $p)) { throw "缺少依赖: $p（可用 -JbrHome / -Sdk 指定实际路径）" }
+    if (-not (Test-Path $p)) {
+        throw "缺少依赖: $p（可用 -JbrHome / -Sdk / -Platform / -BuildTools 指定实际路径）"
+    }
 }
+Write-Host ("== platform: " + $Platform + "  build-tools: " + $BuildTools) -ForegroundColor Cyan
 
 $Build = Join-Path $Root "build"
 $Dist  = Join-Path $Root "dist"

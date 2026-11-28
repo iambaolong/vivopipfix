@@ -6,7 +6,7 @@
 
 ## 问题现象
 
-在支持自动进入 PiP 的播放器（如 PiliPlus、Disney+）中播放视频，直接上滑回桌面：小窗出现的瞬间会跟着桌面手势动画一起滑出屏幕，需要再点一次才能看到。
+在支持自动进入 PiP 的播放器（如 PiliPlus、Disney+）中播放视频，直接上滑回桌面：小窗出现的瞬间会跟着桌面手势动画一起滑出屏幕
 
 同样的 App，用播放器内的画中画按钮进入 PiP 完全正常；上滑**悬停**进多任务再自动进入 PiP 也正常。
 
@@ -70,7 +70,7 @@ adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
 Windows PowerShell 环境，需要：
 
 - Android Studio 自带的 JBR（提供 `javac` / `keytool`）
-- Android SDK Platform 34（`android.jar`）
+- Android SDK Platform 37（Android 17，提供 `android.jar`；目录名为 `android-37.0`）
 - Android SDK Build-Tools 36.0.0（`d8` / `aapt2` / `zipalign` / `apksigner`）
 
 在本目录执行：
@@ -79,10 +79,12 @@ Windows PowerShell 环境，需要：
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-产物为 `dist/VivoPipFix.apk`。工具链路径与默认值不同时用参数指定：
+产物为 `dist/VivoPipFix.apk`（`compileSdkVersion=37`、`targetSdkVersion=37`、`minSdkVersion=29`）。工具链路径与默认值不同时用参数指定：
 
 ```powershell
 .\build.ps1 -JbrHome "D:\Android\jbr" -Sdk "D:\Android\Sdk"
+# 或改用其他平台 / 构建工具版本
+.\build.ps1 -Platform "android-37.0" -BuildTools "36.0.0"
 ```
 
 覆盖安装已部署的模块时须沿用同一签名，仓库内的 `debug.keystore` 就是为此提供的（口令均为 `android`）。**它只用于让构建可复现，不要用它签发任何正式应用。**
