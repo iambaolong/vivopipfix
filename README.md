@@ -10,6 +10,8 @@
 
 同样的 App，用播放器内的画中画按钮进入 PiP 完全正常；上滑**悬停**进多任务再自动进入 PiP 也正常。
 
+另外，当某个 App 已经处在 PiP 小窗时，从桌面点击它的图标，桌面仍会播放「图标展开」开屏动画，而系统此时也在把 PiP 小窗展开成全屏，两套动画会重叠在一起。
+
 ## 原因
 
 vivo 桌面（`com.bbk.launcher2`）在判断本次上滑手势的目标任务已开启 `PictureInPictureParams.isAutoEnterEnabled()` 时，会为它挑选一条**桌面自己的 PiP 专用动画**（`FloatingUtil.isToPip` → `AbsFloatingAnimationStrategy` 的 `TO_PIP` 分支）。
@@ -21,6 +23,8 @@ vivo 桌面（`com.bbk.launcher2`）在判断本次上滑手势的目标任务�
 ## 修复方式
 
 模块只在 `com.bbk.launcher2` 主进程拦截 `FloatingUtil.isToPip` 的返回值，让桌面放弃这条专用动画，改走它自己的普通回桌面手势动画；PiP 的创建与入场仍然完全交给系统原生流程。
+
+对于「PiP 已存在时点击桌面图标」的场景，模块在桌面判断是否执行图标开屏动画（`ShortcutIcon.Q8`）时，检测被点击的 App 当前是否正处在 PiP 小窗中；如果是，就让桌面跳过自己的开屏动画，只保留系统把 PiP 小窗展开成全屏的原生动画。
 
 - 不修改任何 App 的 PiP 参数，自动进入 PiP 的能力保持不变
 - 不注入 SystemUI，不干预系统 PiP 状态机
